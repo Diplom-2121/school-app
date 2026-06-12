@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if current_user.role == 'teacher' %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <h2 class="fw-bold">Аналитика успеваемости</h2>
+        <p class="text-muted">Общая статистика по всей школе (Классы 6-9)</p>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm p-4 mb-4">
+            <h5 class="fw-bold mb-4"><i class="fas fa-chart-bar text-primary me-2"></i> Распределение оценок в школе</h5>
+            <div style="height: 350px; position: relative;">
+                <canvas id="gradesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-primary text-white p-4 mb-3 border-0 shadow">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="opacity-75 d-block">Всего учеников</small>
+                    <h1 class="display-5 fw-bold m-0">{{ total_students }}</h1>
+                </div>
+                <i class="fas fa-users fa-3x opacity-25"></i>
+            </div>
+        </div>
+
+        <div class="card p-4 border-0 shadow-sm mb-3">
+            <h6 class="fw-bold text-muted mb-3">Статус системы</h6>
+            <div class="d-flex align-items-center text-success mb-2">
+                <i class="fas fa-check-circle me-2"></i>
+                <span class="small fw-bold">База данных подключена</span>
+            </div>
+            <div class="d-flex align-items-center text-primary">
+                <i class="fas fa-sync fa-spin me-2 small"></i>
+                <span class="small">Обновление в реальном времени</span>
+            </div>
+        </div>
+
+        <div class="card p-4 border-0 shadow-sm">
+            <h6 class="fw-bold text-muted mb-2">Быстрые действия</h6>
+            <a href="/journal" class="btn btn-outline-primary btn-sm w-100 mb-2 text-start">
+                <i class="fas fa-plus me-2"></i> Выставить оценку
+            </a>
+            <a href="/homework" class="btn btn-outline-secondary btn-sm w-100 text-start">
+                <i class="fas fa-tasks me-2"></i> Дать домашку
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('gradesChart').getContext('2d');
+        
+        // Данные передаются из Flask через переменную stats
+        const chartData = {
+            labels: ['Отлично (5)', 'Хорошо (4)', 'Удовл. (3)', 'Неуд. (2)'],
+            datasets: [{
+                data: [{{ stats['5'] }}, {{ stats['4'] }}, {{ stats['3'] }}, {{ stats['2'] }}],
+                backgroundColor: ['#2ecc71', '#3498db', '#f1c40f', '#e74c3c'],
+                borderRadius: 8,
+                borderWidth: 0
+            }]
+        };
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: chartData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    });
+</script>
+
+{% else %}
+<div class="row">
+    <div class="col-md-8">
+        <h2 class="fw-bold mb-4">Моя успеваемость, {{ current_user.username }}</h2>
+        
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="m-0 fw-bold"><i class="fas fa-list text-primary me-2"></i> Последние оценки</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle m-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Предмет</th>
+                                <th>Оценка</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for g in grades %}
+                            <tr>
+                                <td class="ps-4 fw-bold">{{ g.subject }}</td>
+                                <td>
+                                    <span class="badge {% if g.value == 5 %}bg-success{% elif g.value == 4 %}bg-primary{% else %}bg-warning{% endif %} p-2 px-3">
+                                        {{ g.value }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="2" class="text-center py-4 text-muted">Оценок пока нет</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm p-4 text-center border-0 bg-light mb-4">
+            <h6 class="text-muted fw-bold">Средний балл</h6>
+            <h1 class="display-3 fw-bold text-primary">{{ avg }}</h1>
+        </div>
+        
+        <div class="card shadow-sm p-4 border-0">
+            <h6 class="fw-bold mb-3"><i class="fas fa-calendar-check text-warning me-2"></i> Домашнее задание</h6>
+            {% for hw in hws %}
+            <div class="mb-3 pb-3 border-bottom last-child-0">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="badge bg-soft-primary text-primary">{{ hw.subject }}</span>
+                    <small class="text-danger fw-bold">{{ hw.deadline }}</small>
+                </div>
+                <p class="small m-0 text-truncate">{{ hw.content }}</p>
+            </div>
+            {% else %}
+            <p class="small text-muted m-0">Заданий на сегодня нет</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

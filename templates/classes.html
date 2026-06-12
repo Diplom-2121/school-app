@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">Учебные классы (6-9)</h2>
+<div class="row">
+    {% for cls_name, students in classes.items() %}
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between">
+                <span>Класс {{ cls_name }}</span>
+                <span class="badge bg-white text-primary">{{ students|length }} чел.</span>
+            </div>
+            <div class="card-body p-0" style="max-height: 200px; overflow-y: auto;">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td class="small ps-3">{{ s.username }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

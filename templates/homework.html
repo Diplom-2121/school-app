@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">Управление домашними заданиями</h2>
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">Новое задание</div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="text" name="grade_level" class="form-control mb-2" placeholder="Класс (6А)" required>
+                    <input type="text" name="subject" class="form-control mb-2" placeholder="Предмет" required>
+                    <textarea name="content" class="form-control mb-2" placeholder="Что нужно сделать?" rows="3" required></textarea>
+                    <input type="text" name="deadline" class="form-control mb-3" placeholder="Срок (например, до 15.05)">
+                    <button type="submit" class="btn btn-primary w-100">Опубликовать</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr><th>Класс</th><th>Предмет</th><th>Задание</th><th>Срок</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for hw in hws %}
+                        <tr>
+                            <td><span class="badge bg-info">{{ hw.grade_level }}</span></td>
+                            <td>{{ hw.subject }}</td>
+                            <td>{{ hw.content }}</td>
+                            <td>{{ hw.deadline }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

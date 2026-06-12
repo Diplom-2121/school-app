@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4">Аналитика успеваемости</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">Распределение оценок в школе</div>
+            <div class="card-body">
+                <canvas id="gradesChart" width="400" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card bg-primary text-white shadow-sm mb-4">
+            <div class="card-body text-center p-5">
+                <h3>Всего учеников</h3>
+                <h1 class="display-1 fw-bold">160</h1>
+                <p>Классы с 6 по 9</p>
+            </div>
+        </div>
+        <div class="card border-primary shadow-sm">
+            <div class="card-body">
+                <h5>Статус системы</h5>
+                <p class="text-success"><i class="fas fa-circle me-2"></i> Все модули работают (v1.0-diploma)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('gradesChart').getContext('2d');
+const gradesChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Отлично (5)', 'Хорошо (4)', 'Удв. (3)', 'Неуд. (2)'],
+        datasets: [{
+            data: [{{ stats[5] }}, {{ stats[4] }}, {{ stats[3] }}, {{ stats[2] }}],
+            backgroundColor: ['#2ecc71', '#3498db', '#f1c40f', '#e74c3c'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        plugins: {
+            legend: { position: 'bottom' }
+        }
+    }
+});
+</script>
+{% endblock %}

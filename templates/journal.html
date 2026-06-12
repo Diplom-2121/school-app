@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <h2 class="fw-bold">Классный журнал</h2>
+        <p class="text-muted">Выставление оценок и живой поиск по базе</p>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white fw-bold pt-3 border-0">
+                <i class="fas fa-plus-circle text-primary me-2"></i> Поставить оценку
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Выберите ученика</label>
+                        <select name="student_id" class="form-select bg-light border-0" required>
+                            <option value="" selected disabled>Выберите из списка...</option>
+                            {% for item in students %}
+                                <option value="{{ item.user.id }}">
+                                    {{ item.user.username }} ({{ item.user.grade_level }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Предмет</label>
+                        <select name="subject" class="form-select bg-light border-0" required>
+                            <option value="Математика">Математика</option>
+                            <option value="Русский язык">Русский язык</option>
+                            <option value="Информатика">Информатика</option>
+                            <option value="Физика">Физика</option>
+                            <option value="История">История</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Оценка</label>
+                        <div class="d-flex gap-2">
+                            {% for val in [5, 4, 3, 2] %}
+                            <input type="radio" class="btn-check" name="value" id="btn{{val}}" value="{{val}}" required>
+                            <label class="btn btn-outline-primary flex-fill fw-bold" for="btn{{val}}">{{val}}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
+                        Записать в журнал
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-0 pt-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" id="searchInput" class="form-control bg-light border-0" placeholder="Поиск по фамилии или классу (напр: 7А)...">
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="journalTable">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Ученик</th>
+                                <th>Класс</th>
+                                <th class="text-center">Средний балл</th>
+                                <th class="text-end pe-4">Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in students %}
+                            <tr>
+                                <td class="ps-4 fw-semibold student-name">{{ item.user.username }}</td>
+                                <td class="student-grade"><span class="badge bg-secondary">{{ item.user.grade_level }}</span></td>
+                                <td class="text-center">
+                                    <span class="fw-bold {% if item.avg != '—' and item.avg|float >= 4.5 %}text-success{% elif item.avg != '—' and item.avg|float < 3 %}text-danger{% endif %}">
+                                        {{ item.avg }}
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <button class="btn btn-sm btn-light border"><i class="fas fa-eye"></i></button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        let filter = this.value.toLowerCase();
+        let rows = document.querySelectorAll('#journalTable tbody tr');
+
+        rows.forEach(row => {
+            let name = row.querySelector('.student-name').textContent.toLowerCase();
+            let grade = row.querySelector('.student-grade').textContent.toLowerCase();
+            
+            if (name.includes(filter) || grade.includes(filter)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}
